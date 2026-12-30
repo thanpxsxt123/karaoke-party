@@ -44,13 +44,13 @@ button:disabled { cursor:not-allowed; }
 .i { width:22px; height:22px; stroke:currentColor; stroke-width:2; fill:none; stroke-linecap:round; stroke-linejoin:round; flex:none; }
 
 /* ── television ── */
-.tv { --u:1vw; --u:min(1vw, 1.7778vh); position:relative; width:100vw; height:56.25vw; max-width:177.78vh; max-height:100vh; overflow:hidden;
+.tv { --u:1vw; position:relative; width:100vw; height:56.25vw; max-width:177.78vh; max-height:100vh; overflow:hidden;
       color:var(--tv-ink);
       background:repeating-linear-gradient(90deg, var(--tv) 0 3.2%, var(--tv-fold) 4.6% 5.2%, var(--tv) 6.6%); }
 @supports (width: 1cqw) {
   .tv { --u:1cqw; container-type:inline-size; aspect-ratio:16/9; width:min(100vw, calc(100dvh * 16 / 9)); height:auto; max-width:none; max-height:none; }
 }
-.scene { position:absolute; inset:0; }
+.scene { position:absolute; top:0; right:0; bottom:0; left:0; inset:0; }
 .tv h1 { font-family:var(--display); font-weight:400; line-height:1.3; }
 
 .lobby h1 { font-size:calc(8.2 * var(--u)); line-height:1.16; }
