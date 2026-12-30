@@ -373,15 +373,15 @@ export async function GET() {
       if (r.scene === 'next' && sid) {
         sceneTimer = setTimeout(function () {
           rpc('set_scene', { p_room: roomId, p_song: sid, p_scene: 'sing' }, function () { fetchState(); });
-        }, r.listen ? 200 : 3500);
+        }, r.listen ? 100 : 1500);
       } else if (r.scene === 'score') {
         sceneTimer = setTimeout(function () {
           rpc('next_song', { p_room: roomId, p_after: sid }, function () { fetchState(); });
-        }, r.listen ? 200 : 5000);
+        }, r.listen ? 100 : 3000);
       } else if (r.scene === 'lobby' && r.started && r.queue && r.queue.length) {
         sceneTimer = setTimeout(function () {
           rpc('next_song', { p_room: roomId, p_after: null }, function () { fetchState(); });
-        }, r.listen ? 800 : 3000);
+        }, r.listen ? 300 : 1000);
       }
     }
   }
@@ -403,7 +403,7 @@ export async function GET() {
     loadYouTubeAPI();
     fetchState();
     if (pollTimer) clearInterval(pollTimer);
-    pollTimer = setInterval(fetchState, 1800);
+    pollTimer = setInterval(fetchState, 1200);
     if (tickTimer) clearInterval(tickTimer);
     tickTimer = setInterval(sendTick, 15000);
   }
