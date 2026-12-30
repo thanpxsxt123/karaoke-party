@@ -365,9 +365,10 @@ export async function GET() {
       claimToken = '';
       try { localStorage.removeItem(CLAIM_KEY); } catch (e) {}
     }
+    var origin = location.protocol + '//' + location.host;
     var qrText = (r.scene === 'claim' && claimToken)
-      ? (window.location.origin + '/claim#' + claimToken)
-      : (r.code ? (window.location.origin + '/r/' + r.code) : '');
+      ? (origin + '/claim#' + claimToken)
+      : (r.code ? (origin + '/r/' + r.code) : '');
     var qrKey = r.scene + ':' + qrText;
     roomCodeEl.innerHTML = r.code || '------';
     if (qrText && qrKey !== lastQrCode) {
