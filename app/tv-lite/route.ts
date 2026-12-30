@@ -28,7 +28,7 @@ export async function GET() {
   .err { color: #FFD45C; font-size: 20px; min-height: 28px; margin-top: 12px; }
   #stage { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: #000; display: none; }
   #player { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
-  #bar { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(27, 3, 8, 0.82); padding: 12px 24px; font-size: 22px; display: none; }
+  #bar { position: absolute; left: 0; right: 0; top: 0; background: rgba(27, 3, 8, 0.78); padding: 10px 24px; font-size: 20px; pointer-events: none; display: none; }
   #bar b { color: #FFD45C; }
   #tapBtn { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); -webkit-transform: translate(-50%, -50%); z-index: 10; display: none; font-size: 32px; padding: 22px 44px; }
 </style>
