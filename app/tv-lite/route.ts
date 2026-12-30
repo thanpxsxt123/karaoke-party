@@ -69,6 +69,7 @@ export async function GET() {
   var SB_KEY = ${JSON.stringify(key)};
   var STORE_KEY = 'karaoke-tv-lite-auth';
   var ROOM_KEY = 'karaoke-tv-lite-room';
+  var CLAIM_KEY = 'karaoke-tv-lite-claim';
 
   var lobbyEl = document.getElementById('lobby');
   var roomEl = document.getElementById('roomScreen');
@@ -93,6 +94,9 @@ export async function GET() {
 
   var roomId = null;
   try { roomId = localStorage.getItem(ROOM_KEY) || null; } catch (e) {}
+
+  var claimToken = '';
+  try { claimToken = localStorage.getItem(CLAIM_KEY) || ''; } catch (e) {}
 
   var pollTimer = null;
   var sceneTimer = null;
@@ -302,8 +306,9 @@ export async function GET() {
     activeVideo = null;
     lastSceneKey = '';
     lastQrCode = '';
+    claimToken = '';
     roomQrEl.style.display = 'none';
-    try { localStorage.removeItem(ROOM_KEY); } catch (e) {}
+    try { localStorage.removeItem(ROOM_KEY); localStorage.removeItem(CLAIM_KEY); } catch (e) {}
     stageEl.style.display = 'none';
     roomEl.style.display = 'none';
     lobbyEl.style.display = 'block';
@@ -356,13 +361,24 @@ export async function GET() {
       stopVideoNow();
     }
 
+    if (r.scene !== 'claim' && claimToken) {
+      claimToken = '';
+      try { localStorage.removeItem(CLAIM_KEY); } catch (e) {}
+    }
+    var qrText = (r.scene === 'claim' && claimToken)
+      ? (window.location.origin + '/claim#' + claimToken)
+      : (r.code ? (window.location.origin + '/r/' + r.code) : '');
+    var qrKey = r.scene + ':' + qrText;
     roomCodeEl.innerHTML = r.code || '------';
-    if (r.code && r.code !== lastQrCode) {
-      lastQrCode = r.code;
-      roomQrEl.src = '/api/qr?text=' + encodeURIComponent(window.location.origin + '/r/' + r.code);
+    if (qrText && qrKey !== lastQrCode) {
+      lastQrCode = qrKey;
+      roomQrEl.src = '/api/qr?text=' + encodeURIComponent(qrText);
       roomQrEl.style.display = 'block';
     }
-    if (r.scene === 'next' && r.current) {
+    if (r.scene === 'claim') {
+      roomSubEl.innerHTML = 'สแกน QR นี้เพื่อเป็นเจ้าของห้อง (คนแรก)';
+      roomStatusEl.innerHTML = 'เมื่อเจ้าของห้องสแกนแล้ว เพื่อนๆ จะสแกน QR ถัดไปเข้าห้องได้';
+    } else if (r.scene === 'next' && r.current) {
       roomSubEl.innerHTML = 'เพลงถัดไป';
       roomStatusEl.innerHTML = '<b>' + (r.current.title || '') + '</b><br>' + (r.current.names ? r.current.names.join(' กับ ') : '');
     } else if (r.scene === 'score') {
@@ -445,6 +461,8 @@ export async function GET() {
         setErr((err && err.message) || 'สร้างห้องไม่สำเร็จ');
         return;
       }
+      claimToken = res.claim || '';
+      try { if (claimToken) localStorage.setItem(CLAIM_KEY, claimToken); } catch (e) {}
       enterRoom(res.id);
     });
   };
