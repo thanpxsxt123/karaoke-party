@@ -49,7 +49,8 @@ export async function GET() {
   </div>
 
   <div id="roomScreen" class="center" style="display:none;">
-    <p id="roomSub">รหัสเข้าห้อง (สแกนหรือกรอกบนมือถือ)</p>
+    <p id="roomSub">สแกน QR หรือกรอกรหัสบนมือถือ</p>
+    <img id="roomQr" alt="QR Code" style="display:none;width:220px;height:220px;background:#fff;padding:12px;border-radius:16px;margin:12px auto;">
     <div id="roomCode" class="code-big">------</div>
     <p id="roomStatus">รอเจ้าของห้องเลือกเพลงจากมือถือ...</p>
     <button id="leaveBtn" class="ghost" type="button" style="font-size:18px;padding:10px 22px;margin-top:20px;">ออกจากห้อง</button>
@@ -78,6 +79,8 @@ export async function GET() {
   var leaveBtn = document.getElementById('leaveBtn');
   var errEl = document.getElementById('err');
   var roomCodeEl = document.getElementById('roomCode');
+  var roomQrEl = document.getElementById('roomQr');
+  var lastQrCode = '';
   var roomSubEl = document.getElementById('roomSub');
   var roomStatusEl = document.getElementById('roomStatus');
   var barEl = document.getElementById('bar');
@@ -298,6 +301,8 @@ export async function GET() {
     activeSongId = null;
     activeVideo = null;
     lastSceneKey = '';
+    lastQrCode = '';
+    roomQrEl.style.display = 'none';
     try { localStorage.removeItem(ROOM_KEY); } catch (e) {}
     stageEl.style.display = 'none';
     roomEl.style.display = 'none';
@@ -352,6 +357,11 @@ export async function GET() {
     }
 
     roomCodeEl.innerHTML = r.code || '------';
+    if (r.code && r.code !== lastQrCode) {
+      lastQrCode = r.code;
+      roomQrEl.src = '/api/qr?text=' + encodeURIComponent(window.location.origin + '/r/' + r.code);
+      roomQrEl.style.display = 'block';
+    }
     if (r.scene === 'next' && r.current) {
       roomSubEl.innerHTML = 'เพลงถัดไป';
       roomStatusEl.innerHTML = '<b>' + (r.current.title || '') + '</b><br>' + (r.current.names ? r.current.names.join(' กับ ') : '');
